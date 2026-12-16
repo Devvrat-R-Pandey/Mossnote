@@ -22,12 +22,12 @@ function AdminOnlyRoute({ children }: { children: ReactNode }) {
   const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
-    if (user && user.role !== "admin") {
+    if (user && user.role !== "admin" && user.role !== "superadmin") {
       toast.error("You don't have permission to access that page.");
     }
   }, [user]);
 
-  if (user && user.role !== "admin") {
+  if (user && user.role !== "admin" && user.role !== "superadmin") {
     return <Navigate to="/" replace />;
   }
 
@@ -60,7 +60,7 @@ function AppRoutes() {
 
         <Route
           element={
-            <ProtectedRoute allowedRoles={["admin", "editor"]}>
+            <ProtectedRoute allowedRoles={["admin", "editor", "superadmin"]}>
               <Layout />
             </ProtectedRoute>
           }
@@ -70,7 +70,7 @@ function AppRoutes() {
           <Route
             path="logs"
             element={
-              <ProtectedRoute allowedRoles={["admin"]}>
+              <ProtectedRoute allowedRoles={["admin", "superadmin"]}>
                 <ActivityLogPage />
               </ProtectedRoute>
             }
@@ -78,7 +78,7 @@ function AppRoutes() {
           <Route
             path="admin/users"
             element={
-              <ProtectedRoute allowedRoles={["admin", "editor"]}>
+              <ProtectedRoute allowedRoles={["admin", "editor", "superadmin"]}>
                 <AdminOnlyRoute>
                   <UserManagementPage />
                 </AdminOnlyRoute>

@@ -2,7 +2,7 @@
 import mongoose, { Document, Schema } from "mongoose";
 import bcrypt from "bcryptjs";
 
-export type UserRole = "admin" | "editor";
+export type UserRole = "superadmin" | "admin" | "editor";
 
 export interface IUser extends Document {
   name: string;
@@ -17,7 +17,7 @@ const userSchema = new Schema<IUser>(
     name:     { type: String, required: true, trim: true },
     email:    { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, minlength: 8 },
-    role:     { type: String, enum: ["admin", "editor"], default: "editor" },
+    role:     { type: String, enum: ["superadmin", "admin", "editor"], default: "editor" },
   },
   { timestamps: true }
 );

@@ -1,11 +1,14 @@
 import { useCallback } from "react";
 import toast from "react-hot-toast";
 import { NavLink, useNavigate } from "react-router-dom";
-import { History, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { History, KeyRound, LayoutDashboard, LogOut, Users } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { useUiStore } from "../../store/uiStore";
+import { useState } from "react";
+import { ChangePasswordModal } from "../auth/ChangePasswordModal";
 
 export const Sidebar = () => {
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const theme = useUiStore((s) => s.theme);
@@ -31,6 +34,7 @@ export const Sidebar = () => {
 
   return (
     <>
+      {passwordModalOpen && <ChangePasswordModal onClose={() => setPasswordModalOpen(false)} />}
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -73,7 +77,7 @@ export const Sidebar = () => {
           </p>
           <span
             className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-              user?.role === "admin"
+              user?.role === "admin" || user?.role === "superadmin"
                 ? "bg-primary/10 text-primary"
                 : "bg-surface-hover text-txt-secondary"
             }`}
@@ -84,7 +88,7 @@ export const Sidebar = () => {
 
         {/* Navigation — order: Users → Dashboard → Activity Log */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 scrollbar-thin">
-          {user?.role === "admin" && (
+          {(user?.role === "admin" || user?.role === "superadmin") && (
             <NavLink
               to="/admin/users"
               onClick={closeSidebar}
@@ -100,7 +104,7 @@ export const Sidebar = () => {
             <span>Dashboard</span>
           </NavLink>
 
-          {user?.role === "admin" && (
+          {(user?.role === "admin" || user?.role === "superadmin") && (
             <NavLink to="/logs" onClick={closeSidebar} className={linkClass}>
               <History size={18} />
               <span>Activity Log</span>
@@ -132,6 +136,14 @@ export const Sidebar = () => {
           </div>
 
           {/* Logout */}
+          <button
+            type="button"
+            onClick={() => setPasswordModalOpen(true)}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-txt-secondary transition-colors hover:bg-surface-hover hover:text-txt"
+          >
+            <KeyRound size={18} />
+            <span className="font-medium">Change password</span>
+          </button>
           <button
             type="button"
             onClick={handleLogout}

@@ -30,7 +30,7 @@ export const HomePage = () => {
 
   // ── Derived values ────────────────────────────────────────────────────
   const canCreate = useMemo(
-    () => user?.role === "admin" || user?.role === "editor",
+    () => user?.role === "admin" || user?.role === "editor" || user?.role === "superadmin",
     [user]
   );
 

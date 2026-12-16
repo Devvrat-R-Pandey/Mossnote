@@ -15,7 +15,9 @@ const authorizeRoles = (...allowedRoles: UserRole[]) => {
       return;
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    const hasAllowedRole = allowedRoles.includes(req.user.role) ||
+      (req.user.role === "superadmin" && allowedRoles.includes("admin"));
+    if (!hasAllowedRole) {
       res.status(403).json({
         message: `Access denied. Required role: ${allowedRoles.join(" or ")}`,
       });

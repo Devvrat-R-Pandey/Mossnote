@@ -15,7 +15,7 @@ export interface UsersResponse {
 export const fetchUsers = async (params: {
   page?: number;
   limit?: number;
-  role?: "admin" | "editor";
+  role?: "superadmin" | "admin" | "editor";
 }): Promise<UsersResponse> => {
   const res = await api.get<UsersResponse>("/admin/users", { params });
   return res.data;
@@ -23,7 +23,7 @@ export const fetchUsers = async (params: {
 
 export const updateUserRole = async (
   userId: string,
-  role: "admin" | "editor"
+  role: "superadmin" | "admin" | "editor"
 ): Promise<ManagedUser> => {
   const res = await api.patch<{ user: ManagedUser }>(`/admin/users/${userId}/role`, {
     role,

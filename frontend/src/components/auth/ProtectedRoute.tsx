@@ -3,7 +3,7 @@ import { useAuthStore } from "../../store/authStore";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles: Array<"admin" | "editor">;
+  allowedRoles: Array<"superadmin" | "admin" | "editor">;
 }
 
 export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
@@ -13,7 +13,7 @@ export const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) 
     return <Navigate to="/login" replace />;
   }
 
-  if (!allowedRoles.includes(user.role)) {
+  if (!allowedRoles.includes(user.role) && !(user.role === "superadmin" && allowedRoles.includes("admin"))) {
     return <Navigate to="/unauthorized" replace />;
   }
 

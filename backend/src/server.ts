@@ -1,8 +1,13 @@
 // Boots the Express API, security middleware, routes, and database connection.
+import "dotenv/config";
+import dns from "node:dns";
+if (process.env.NODE_ENV !== "production") {
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+}
+
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import helmet from "helmet";
-import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
@@ -11,8 +16,6 @@ import logsRoutes from "./routes/logsRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import rateLimiter from "./middleware/rateLimiter.js";
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -85,8 +88,14 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 // ── START ─────────────────────────────────────────────────────────────────────
 // connectDB resolves before we accept any traffic
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.info(`Server started on PORT: ${PORT}`);
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.info(`Server started on PORT: ${PORT}`);
+    });
+  })
+  .catch((error: unknown) => {
+    console.error("Failed to start server because the database connection failed:");
+    console.error(error);
+    process.exitCode = 1;
   });
-});

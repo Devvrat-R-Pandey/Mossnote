@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import User, { type IUser, type UserRole } from "../models/User.js";
 import Log from "../models/Log.js";
 
-const VALID_ROLES: UserRole[] = ["admin", "editor"];
+const VALID_ROLES: UserRole[] = ["superadmin", "admin", "editor"];
 
 // GET /api/admin/users
 // Caller must be an admin (enforced by adminRoutes middleware stack)
@@ -68,8 +68,14 @@ export const updateUserRole = async (req: Request, res: Response): Promise<void>
     }
 
     const callerId = req.user?._id?.toString();
+    const callerRole = req.user?.role;
     if (!callerId) {
       res.status(401).json({ message: "Not authenticated" });
+      return;
+    }
+
+    if (callerRole !== "superadmin" && role === "superadmin") {
+      res.status(403).json({ message: "Only a superadmin can assign the superadmin role." });
       return;
     }
 
@@ -91,8 +97,18 @@ export const updateUserRole = async (req: Request, res: Response): Promise<void>
           return;
         }
 
-        if (existingUser.role === "admin" && role === "editor") {
-          const adminCount = await User.countDocuments({ role: "admin" }).session(session);
+        if (callerRole !== "superadmin" && existingUser.role === "admin") {
+          failure = { status: 403, message: "Only a superadmin can change an admin's role." };
+          return;
+        }
+
+        if (callerRole !== "superadmin" && existingUser.role === "superadmin") {
+          failure = { status: 403, message: "Only a superadmin can change a superadmin's role." };
+          return;
+        }
+
+        if ((existingUser.role === "admin" || existingUser.role === "superadmin") && role === "editor") {
+          const adminCount = await User.countDocuments({ role: { $in: ["admin", "superadmin"] } }).session(session);
           if (adminCount === 1) {
             failure = {
               status: 400,

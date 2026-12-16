@@ -9,19 +9,35 @@ frontend/dist/
 backend/dist/
 build/
 
-# Admin CLI scripts — local use only, never publish
-backend/scripts/
-
-# Environment variables — NEVER commit these
+# Environment secrets — keep real environment files out of Git.
 .env
-.env.local
-.env.*.local
-.env.development
-.env.production
-frontend/.env
-frontend/.env.development
-frontend/.env.production
-backend/.env
+.env.*
+!.env.example
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Local credentials, certificates, and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+credentials.json
+secrets.json
+
+# Local database exports and backups
+*.dump
+*.bson
+*.backup
+*.sql.gz
+
+# Test and coverage output
+coverage/
+.nyc_output/
 
 # TypeScript build info
 *.tsbuildinfo

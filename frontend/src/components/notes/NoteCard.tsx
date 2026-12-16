@@ -53,7 +53,7 @@ export const NoteCard = memo(({ note }: { note: NormalizedNote }) => {
   const [aiOpen, setAiOpen]     = useState(false);
 
   // ── Derived values ────────────────────────────────────────────────────
-  const isAdmin       = user?.role === "admin";
+  const isAdmin       = user?.role === "admin" || user?.role === "superadmin";
   const isOwner       = user?.email === note.owner;
   const canEdit       = isAdmin || (user?.role === "editor" && isOwner);
   const canDelete     = isAdmin || (user?.role === "editor" && isOwner);

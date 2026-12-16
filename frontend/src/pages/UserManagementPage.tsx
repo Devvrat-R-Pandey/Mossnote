@@ -24,6 +24,7 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 
 export const UserManagementPage = () => {
   const currentUser = useAuthStore((s) => s.user);
+  const isSuperadmin = currentUser?.role === "superadmin";
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [filter, setFilter] = useState<RoleFilter>("all");
   const [search, setSearch] = useState("");
@@ -75,7 +76,7 @@ export const UserManagementPage = () => {
   const confirmAction = useCallback(async () => {
     if (!pendingUser) return;
 
-    const nextRole = pendingUser.role === "admin" ? "editor" : "admin";
+    const nextRole = pendingUser.role === "admin" || pendingUser.role === "superadmin" ? "editor" : "admin";
     const previousRole = pendingUser.role;
     setSavingUserId(pendingUser._id);
     setPendingUser(null);
@@ -103,7 +104,7 @@ export const UserManagementPage = () => {
     }
   }, [pendingUser]);
 
-  const pendingRole = pendingUser?.role === "admin" ? "editor" : "admin";
+  const pendingRole = pendingUser?.role === "admin" || pendingUser?.role === "superadmin" ? "editor" : "admin";
 
   const filterTabs: { key: RoleFilter; label: string }[] = [
     { key: "all", label: "All" },
@@ -205,6 +206,8 @@ export const UserManagementPage = () => {
                       <td className="px-4 py-3">
                         {isCurrentUser ? (
                           <span className="text-xs italic text-txt-tertiary">You</span>
+                        ) : user.role === "superadmin" && !isSuperadmin ? (
+                          <span className="text-xs italic text-txt-tertiary">Superadmin</span>
                         ) : user.role === "editor" ? (
                           <button
                             type="button"

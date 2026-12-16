@@ -4,10 +4,14 @@ import Note from "../models/Note.js";
 
 export const connectDB = async (): Promise<void> => {
   try {
+    if (!process.env.MONGO_URI) {
+      throw new Error("MONGO_URI is not set.");
+    }
     await mongoose.connect(process.env.MONGO_URI as string);
     await Note.syncIndexes();
   } catch (error) {
-    console.error("Error connecting to MONGODB", error);
-    process.exit(1);
+    console.error("MongoDB connection failed:");
+    console.error(error);
+    throw error;
   }
 };

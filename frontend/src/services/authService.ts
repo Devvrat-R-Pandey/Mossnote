@@ -5,7 +5,7 @@ export interface User {
   _id: string;
   email: string;
   name: string;
-  role: "admin" | "editor";
+  role: "superadmin" | "admin" | "editor";
 }
 
 // role is removed — the backend decides, not the client
@@ -66,6 +66,10 @@ export const registerUser = async (data: RegisterData): Promise<User> => {
     }
     throw new Error("Registration failed");
   }
+};
+
+export const changePassword = async (currentPassword: string, newPassword: string): Promise<void> => {
+  await api.patch("/auth/password", { currentPassword, newPassword });
 };
 
 // LOGOUT

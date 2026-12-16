@@ -100,3 +100,48 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     res.status(500).json({ message: "Something went wrong during login" });
   }
 };
+
+// PATCH /api/auth/password
+export const changePassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { currentPassword, newPassword } = req.body as {
+      currentPassword?: string;
+      newPassword?: string;
+    };
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+      res.status(400).json({ message: "Current password and new password are required" });
+      return;
+    }
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      res.status(400).json({ message: "New password must be at least 8 characters long" });
+      return;
+    }
+    if (currentPassword === newPassword) {
+      res.status(400).json({ message: "New password must be different from the current password" });
+      return;
+    }
+
+    const userId = req.user?._id?.toString();
+    if (!userId) {
+      res.status(401).json({ message: "Not authenticated" });
+      return;
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      res.status(401).json({ message: "Not authenticated" });
+      return;
+    }
+    if (!(await user.comparePassword(currentPassword))) {
+      res.status(400).json({ message: "Current password is incorrect" });
+      return;
+    }
+
+    user.password = newPassword;
+    await user.save();
+    res.status(200).json({ message: "Password changed successfully" });
+  } catch (error) {
+    console.error("Change password error:", error);
+    res.status(500).json({ message: "Failed to change password" });
+  }
+};
